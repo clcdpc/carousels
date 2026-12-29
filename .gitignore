@@ -134,6 +134,10 @@ App_Data/*.ldf
 
 #Config
 [Cc]onfig/
+/src/appsettings*.json
+/src/application.json
+/src/credentials*.json
+/src/secrets*.json
 
 #LightSwitch generated files
 GeneratedArtifacts/

@@ -1,0 +1,10 @@
+{
+  "contractVersion": 4,
+  "applicationId": "carousels",
+  "repository": "clcdpc/carousels",
+  "devRuntimeEnvironment": "Production",
+  "project": "src/Carousels.csproj",
+  "orchestration": {
+    "sharedRevision": "72583bddc8dc5d604efe8d8dfab139d2028a3040"
+  }
+}

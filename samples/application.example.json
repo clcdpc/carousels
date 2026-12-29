@@ -1,8 +1,12 @@
 {
+  "Database": {
+    "Server": "sql.example.invalid"
+  },
   "Logging": {
     "LogLevel": {
       "Default": "Information",
       "Microsoft.AspNetCore": "Warning"
     }
-  }
+  },
+  "AllowedHosts": "*"
 }
