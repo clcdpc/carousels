@@ -66,10 +66,11 @@ The HTTP profile listens on `http://localhost:5082`. Ordinary builds and publish
 
 ## Managed IIS deployment
 
-[Contract 4](.clc/release.json) uses [Clc.Deployment beta.21][toolkit], SDK 10.0.405 and [the application lock](src/packages.lock.json). There is no test project. Follow the [lock regeneration instructions][build] after dependency changes. **Verify deployment integration** checks DEV on PRs and all four packages on manual dispatch.
+[Contract 4](.clc/release.json) uses [Clc.Deployment beta.23][toolkit], SDK 10.0.405 and [the application lock](src/packages.lock.json). There is no test project. Follow the [lock regeneration instructions][build] after dependency changes. **Verify deployment integration** checks DEV on PRs and all four packages on manual dispatch.
 
 - **Administrators** need separate DEV and Production Windows Server 2022 x64 hosts, IIS management tools, the x64 .NET 10 Hosting Bundle installed after IIS, Git and stable x64 PowerShell 7.6.6 or later in 7.x. Use a dedicated in-process site and single-worker pool with anonymous access, trusted local HTTPS and a separate least-privilege runtime account.
-- **GitHub owners** should [protect master and release tags, enable immutable releases and restrict privileged runners][github]. Use target environments and matching runner labels `carousels-dev` and `carousels-production`. Admit protected `master` and the appropriate release tags. Set `CLC_RUNTIME_ACCOUNT` and optional fresh-site `CLC_HTTPS_BINDINGS` only in each environment.
+- **GitHub owners** should [protect master and release tags, enable immutable releases and restrict privileged runners][github]. Verify selected repository access to `clc-deployment-dev` and `clc-deployment-production`. Commissioning and deployment select these organization groups by channel. Each server has one shared Windows x64 runner with default labels. Keep PR and general CI work on hosted runners and verify active all-workflow actor restrictions.
+- **Environments** — Use `carousels-dev` and `carousels-production`. Select branch `master` for commissioning in both environments and tag `v*.*.*-dev.*` for DEV or `v*.*.*` for Production. The toolkit checks the exact tag and channel. Set `CLC_RUNTIME_ACCOUNT` and optional fresh-site `CLC_HTTPS_BINDINGS` only in each environment.
 - **Fresh host** — dispatch **Initialize Deployment Host** on protected `master` for the target. Review **Preview** before **Initialize** on an unused namespace. Keep the site and pool stopped while provisioning pool credentials in IIS, logon rights, bindings, certificate, SQL access and external configuration. Grant the worker read/execute on `Application` and `Config`.
 - **Existing site** — schedule exclusive maintenance, resolve pending operations and verify the dedicated site already points at `%ProgramData%\clc-carousels\Application`. Confirm the account, pool, bindings and ACLs. Follow [adoption prerequisites][setup]. With clean deployment storage, select **Adopt existing** for both **Preview** and **Initialize**, supply differing site/pool names and leave HTTPS overrides empty. Confirm `Adopted`. Keep matching managed records and skip initialization on routine upgrades.
 - **Validate** with adoption unchecked and overrides cleared. Expect `ReadyForFirstDeployment` or `ReadyForDeployment`. Validate checks the host. Application configuration is checked at startup.
@@ -82,8 +83,8 @@ On DEV, verify TLS, one worker, automatic startup and the receipt in `Deployment
 
 For preparation failures, correct the cause and retry the failed deployment job. After a failed cutover, keep IIS stopped and preserve state, the attempt and its verified backup. Follow [recovery][recovery] with the pinned toolkit and unresolved attempt ID to restore via `Restore-ClcIisDeployment` or authorize repair forward. Restore compatible external settings separately. First-install restore leaves IIS stopped. Before restarting a pre-migration version, restore both legacy files and its original environment.
 
-[toolkit]: https://github.com/clcdpc/clc-deployment/tree/72583bddc8dc5d604efe8d8dfab139d2028a3040
-[build]: https://github.com/clcdpc/clc-deployment/blob/72583bddc8dc5d604efe8d8dfab139d2028a3040/docs/shared-release-orchestration.md#create-and-maintain-the-locks
-[github]: https://github.com/clcdpc/clc-deployment/blob/72583bddc8dc5d604efe8d8dfab139d2028a3040/docs/github-setup.md
-[setup]: https://github.com/clcdpc/clc-deployment/blob/72583bddc8dc5d604efe8d8dfab139d2028a3040/docs/setup-guide.md#adopt-an-existing-host
-[recovery]: https://github.com/clcdpc/clc-deployment/blob/72583bddc8dc5d604efe8d8dfab139d2028a3040/docs/deployment.md#retry-and-recovery
+[toolkit]: https://github.com/clcdpc/clc-deployment/tree/a981e65ca4c9791a372d33523b3138974541c8f6
+[build]: https://github.com/clcdpc/clc-deployment/blob/a981e65ca4c9791a372d33523b3138974541c8f6/docs/shared-release-orchestration.md#create-and-maintain-the-locks
+[github]: https://github.com/clcdpc/clc-deployment/blob/a981e65ca4c9791a372d33523b3138974541c8f6/docs/github-setup.md
+[setup]: https://github.com/clcdpc/clc-deployment/blob/a981e65ca4c9791a372d33523b3138974541c8f6/docs/setup-guide.md#adopt-an-existing-host
+[recovery]: https://github.com/clcdpc/clc-deployment/blob/a981e65ca4c9791a372d33523b3138974541c8f6/docs/deployment.md#retry-and-recovery
