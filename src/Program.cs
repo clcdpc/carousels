@@ -1,9 +1,9 @@
-using Carousels.Extensions;
 using Carousels.Abstractions;
 using Carousels.Providers.CarouselItems;
 using Carousels.Providers.Catalog;
 using Carousels.Providers.CoverImages;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Clc.Configuration;
+using Clc.Deployment.AspNetCore;
 using Microsoft.Data.SqlClient;
 
 namespace Carousels
@@ -16,10 +16,18 @@ namespace Carousels
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.AddClcConfigFolder();
+            builder.AddClcConfiguration("clc-carousels");
 
-            var connectionString = BuildPolarisConnectionString(builder.Configuration);
+            var databaseServer = builder.Configuration["Database:Server"];
+            if (string.IsNullOrWhiteSpace(databaseServer))
+            {
+                throw new InvalidOperationException(
+                    $"Set Database:Server to a non-empty SQL Server name in '{builder.GetClcApplicationPaths().ConfigurationFilePath}'.");
+            }
 
+            var connectionString = BuildPolarisConnectionString(databaseServer);
+
+            builder.Services.AddClcDeployment();
             builder.Services.AddControllersWithViews();
 
             builder.Services.AddCors(options =>
@@ -37,11 +45,10 @@ namespace Carousels
 
             builder.Services.AddSingleton<ICoverImageProvider, SyndeticsCoverImageProvider>();
             builder.Services.AddScoped<ICarouselItemProvider, PolarisDbCarouselItemProvider>();
-
-
             builder.Services.AddScoped<ICatalogLinkProvider, PowerPacCatalogLinkProvider>();
 
             var app = builder.Build();
+            app.UseClcDeploymentReadiness();
 
             if (!app.Environment.IsDevelopment())
             {
@@ -60,14 +67,12 @@ namespace Carousels
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
+            app.MarkClcDeploymentReady();
             app.Run();
         }
 
-        private static string BuildPolarisConnectionString(IConfiguration configuration)
+        private static string BuildPolarisConnectionString(string databaseServer)
         {
-            var databaseServer = configuration["Database:Server"]
-                ?? throw new InvalidOperationException("Missing configuration value: Database:Server");
-
             var connectionString = new SqlConnectionStringBuilder
             {
                 DataSource = databaseServer,
