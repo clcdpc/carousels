@@ -33,8 +33,9 @@ From the repository root with the .NET 10 SDK run
 
     dotnet restore src/Carousels.sln
     dotnet build src/Carousels.sln -c Release --no-restore
+    dotnet test src/Carousels.sln -c Release --no-build
 
-The solution has no automated test project. For service changes use isolated
+[Startup tests](tests/StartupTests.cs) exercise the real pipeline without Polaris. For service changes use isolated
 providers and synthetic record sets. For browser changes point disposable
 copies of [automatic loading](samples/client-side/index.html) and
 [manual imports](samples/client-side/manual-import.html) at local test assets

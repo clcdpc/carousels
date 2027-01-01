@@ -3,8 +3,10 @@
   "applicationId": "carousels",
   "repository": "clcdpc/carousels",
   "devRuntimeEnvironment": "Production",
+  "validateConfiguration": true,
   "project": "src/Carousels.csproj",
+  "testProject": "tests/Carousels.Tests.csproj",
   "orchestration": {
-    "sharedRevision": "a981e65ca4c9791a372d33523b3138974541c8f6"
+    "sharedRevision": "92f4c59ec5a749cfe24cc56b8f05e00ed22530b0"
   }
 }

@@ -136,6 +136,8 @@ App_Data/*.ldf
 [Cc]onfig/
 /src/appsettings*.json
 /src/application.json
+/src/Keys/
+/src/Logs/
 /src/credentials*.json
 /src/secrets*.json
 

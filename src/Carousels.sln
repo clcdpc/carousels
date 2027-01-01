@@ -5,6 +5,8 @@ VisualStudioVersion = 18.5.11709.299 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Carousels", "Carousels.csproj", "{00E171EC-2F38-43F0-8EF3-8AB9B0FB34E7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Carousels.Tests", "..\tests\Carousels.Tests.csproj", "{87FD5B02-53FC-4322-A555-2CC6D4FB4241}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{00E171EC-2F38-43F0-8EF3-8AB9B0FB34E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{00E171EC-2F38-43F0-8EF3-8AB9B0FB34E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{00E171EC-2F38-43F0-8EF3-8AB9B0FB34E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87FD5B02-53FC-4322-A555-2CC6D4FB4241}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{87FD5B02-53FC-4322-A555-2CC6D4FB4241}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{87FD5B02-53FC-4322-A555-2CC6D4FB4241}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{87FD5B02-53FC-4322-A555-2CC6D4FB4241}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
