@@ -6,14 +6,17 @@
     <ClcApplicationId>carousels</ClcApplicationId>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Config/**;appsettings*.json;application.json;credentials*.json;secrets*.json</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Config/**;Keys/**;Logs/**;Deployment/**;Inbox/**;appsettings*.json;application.json;settings*.json;credentials*.json;secrets*.json</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Clc.Configuration" Version="[0.1.0-beta.7]" />
-    <PackageReference Include="Clc.Deployment.AspNetCore" Version="[0.1.0-beta.23]" />
+    <InternalsVisibleTo Include="Carousels.Tests" />
+    <PackageReference Include="Clc.Configuration" Version="[0.1.0-beta.8]" />
+    <PackageReference Include="Clc.Deployment.AspNetCore" Version="[0.1.0-beta.25]" />
+    <PackageReference Include="Clc.Logging" Version="[0.3.0-beta.2]" />
     <PackageReference Include="Dapper" Version="2.1.66" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.1" />
+    <PackageReference Include="NLog" Version="6.2.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 

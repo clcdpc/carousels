@@ -1,1 +1,2 @@
 src/packages.lock.json text eol=lf
+tests/packages.lock.json text eol=lf

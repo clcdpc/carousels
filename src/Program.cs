@@ -4,6 +4,7 @@ using Carousels.Providers.Catalog;
 using Carousels.Providers.CoverImages;
 using Clc.Configuration;
 using Clc.Deployment.AspNetCore;
+using Clc.Logging;
 using Microsoft.Data.SqlClient;
 
 namespace Carousels
@@ -13,19 +14,80 @@ namespace Carousels
         private const string CorsPolicyName = "_allowPublicCarouselReads";
         private const string DatabaseName = "Polaris";
 
-        public static void Main(string[] args)
-        {
-            var builder = WebApplication.CreateBuilder(args);
-            builder.AddClcConfiguration("clc-carousels");
+        private static readonly ClcApplication Application = ClcApplication.Standard("carousels");
 
-            var databaseServer = builder.Configuration["Database:Server"];
-            if (string.IsNullOrWhiteSpace(databaseServer))
+        public static int Main(string[] args)
+        {
+            if (ClcConfigurationCommandLine.TryHandle(args, Application, out var exitCode) ||
+                ClcDeploymentValidator.TryRun(args, ValidateDeployment, Console.Out, out exitCode))
             {
-                throw new InvalidOperationException(
-                    $"Set Database:Server to a non-empty SQL Server name in '{builder.GetClcApplicationPaths().ConfigurationFilePath}'.");
+                return exitCode;
             }
 
-            var connectionString = BuildPolarisConnectionString(databaseServer);
+            try
+            {
+                var builder = WebApplication.CreateBuilder(args);
+                builder.AddClcConfiguration(Application);
+                builder.Logging.ClearProviders();
+                builder.AddClcLogging(ConfigureLogging);
+
+                if (ValidateSettings(builder.Configuration) is not null)
+                {
+                    Console.Error.WriteLine($"Set Database:Server in '{builder.GetClcApplicationPaths().ConfigurationFilePath}'.");
+                    return 1;
+                }
+
+                var app = BuildApplication(builder);
+                app.Run();
+                return 0;
+            }
+            catch (ClcConfigurationException error)
+            {
+                Console.Error.WriteLine(error.Message);
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine($"Carousels stopped ({error.GetType().Name}). Check application.json, logging settings and directory access.");
+            }
+
+            return 1;
+        }
+
+        private static string? ValidateDeployment(DeploymentValidationRequest request)
+        {
+            try
+            {
+                var paths = ClcApplicationPaths.Resolve(Application);
+                if (!string.Equals(request.ConfigurationPath, paths.ConfigurationFilePath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                {
+                    return "Configuration.PathMismatch";
+                }
+
+                return ValidateSettings(ClcConfigurationReader.LoadFromFile(Application.Id, request.ConfigurationPath));
+            }
+            catch (ClcConfigurationException error)
+            {
+                return $"Configuration.{error.Reason}";
+            }
+        }
+
+        internal static string? ValidateSettings(IConfiguration configuration) =>
+            string.IsNullOrWhiteSpace(configuration["Database:Server"]) ? "Database.Server.Required" : null;
+
+        internal static void ConfigureLogging(ClcLoggingOptions options)
+        {
+            // Diagnostics can include full embed URLs and SQL errors. Keep file and stderr safe
+            // even when an operator turns on verbose framework logging.
+            options.Layout = NLog.Layouts.Layout.FromMethod(entry =>
+            {
+                entry.Properties.TryGetValue("EventId", out var id);
+                return $"{entry.TimeStamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{entry.Level.Name.ToUpperInvariant()}] {entry.LoggerName} - Event {id ?? 0} {entry.Exception?.GetType().Name}".TrimEnd();
+            });
+        }
+
+        internal static WebApplication BuildApplication(WebApplicationBuilder builder)
+        {
+            var connectionString = BuildPolarisConnectionString(builder.Configuration["Database:Server"]!);
 
             builder.Services.AddClcDeployment();
             builder.Services.AddControllersWithViews();
@@ -68,7 +130,7 @@ namespace Carousels
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
             app.MarkClcDeploymentReady();
-            app.Run();
+            return app;
         }
 
         private static string BuildPolarisConnectionString(string databaseServer)
