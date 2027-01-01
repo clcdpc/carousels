@@ -510,6 +510,7 @@
           "Clc.Logging": "[0.3.0-beta.2, 0.3.0-beta.2]",
           "Dapper": "[2.1.66, )",
           "Microsoft.Data.SqlClient": "[6.0.1, )",
+          "NLog": "[6.2.2, )",
           "Newtonsoft.Json": "[13.0.3, )"
         }
       }

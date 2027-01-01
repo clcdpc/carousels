@@ -29,7 +29,7 @@ namespace Carousels
                 var builder = WebApplication.CreateBuilder(args);
                 builder.AddClcConfiguration(Application);
                 builder.Logging.ClearProviders();
-                builder.AddClcLogging();
+                builder.AddClcLogging(ConfigureLogging);
 
                 if (ValidateSettings(builder.Configuration) is not null)
                 {
@@ -73,6 +73,17 @@ namespace Carousels
 
         internal static string? ValidateSettings(IConfiguration configuration) =>
             string.IsNullOrWhiteSpace(configuration["Database:Server"]) ? "Database.Server.Required" : null;
+
+        internal static void ConfigureLogging(ClcLoggingOptions options)
+        {
+            // Diagnostics can include full embed URLs and SQL errors. Keep file and stderr safe
+            // even when an operator turns on verbose framework logging.
+            options.Layout = NLog.Layouts.Layout.FromMethod(entry =>
+            {
+                entry.Properties.TryGetValue("EventId", out var id);
+                return $"{entry.TimeStamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{entry.Level.Name.ToUpperInvariant()}] {entry.LoggerName} - Event {id ?? 0} {entry.Exception?.GetType().Name}".TrimEnd();
+            });
+        }
 
         internal static WebApplication BuildApplication(WebApplicationBuilder builder)
         {

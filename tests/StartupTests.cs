@@ -7,10 +7,12 @@ using Carousels.Domain;
 using Clc.Configuration;
 using Clc.Configuration.Testing;
 using Clc.Deployment.AspNetCore;
+using Clc.Logging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Carousels.Tests;
@@ -96,7 +98,35 @@ public class StartupTests
         Assert.AreEqual(0, empty.GetProperty("Items").GetArrayLength());
     }
 
-    private static WebApplication BuildApplication()
+    [TestMethod]
+    public async Task VerboseDiagnosticsExcludeRequestAndDatabaseDetails()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            using (var logging = ClcLogging.CreateForDirectory(root.FullName, Program.ConfigureLogging))
+            {
+                await using var app = BuildApplication(logging);
+                await app.StartAsync();
+                using var client = app.GetTestClient();
+                using var response = await client.GetAsync("https://localhost/home/jsonp?rsid=42&token=private-query");
+                Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+                app.Logger.LogError(new EventId(37), new InvalidOperationException("private-provider"), "private-message");
+            }
+
+            var text = string.Join(Environment.NewLine, root.GetFiles("*.log", SearchOption.AllDirectories)
+                .Select(file => File.ReadAllText(file.FullName)));
+            StringAssert.Contains(text, "Microsoft.AspNetCore.Hosting.Diagnostics");
+            StringAssert.Contains(text, "Event 37 InvalidOperationException");
+            Assert.IsFalse(text.Contains("private-", StringComparison.Ordinal));
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    private static WebApplication BuildApplication(ClcLogging? logging = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -105,6 +135,12 @@ public class StartupTests
         });
         builder.WebHost.UseTestServer();
         builder.Configuration.AddClcConfigurationForTesting(new Dictionary<string, string?> { ["Database:Server"] = "sql.example.invalid" });
+        if (logging is not null)
+        {
+            builder.Configuration["Logging:LogLevel:Microsoft.AspNetCore"] = "Trace";
+            builder.Logging.ClearProviders();
+            builder.AddClcLogging(logging);
+        }
         builder.Host.ConfigureContainer<IServiceCollection>((_, services) => services.AddSingleton<ICarouselItemProvider>(new Records()));
         return Program.BuildApplication(builder);
     }
