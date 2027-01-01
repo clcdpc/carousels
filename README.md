@@ -75,7 +75,7 @@ Clc.Logging replaces the default console providers. Both output paths keep the c
 
 ## Managed IIS deployment
 
-[Contract 4](.clc/release.json) uses [Clc.Deployment beta.25][toolkit], SDK 10.0.405 and [the application lock](src/packages.lock.json). [Service tests](tests/Carousels.Tests.csproj) run with the [test lock](tests/packages.lock.json) in each qualified build. Follow the [lock regeneration instructions][build] after dependency changes. **Verify deployment integration** checks DEV on PRs and all four packages on manual dispatch.
+[Contract 4](.clc/release.json) uses [Clc.Deployment toolkit beta.27][toolkit], SDK 10.0.405 and [the application lock](src/packages.lock.json). The toolkit supports the existing exact `Clc.Deployment.AspNetCore` beta.25 reference without changing either lock. [Service tests](tests/Carousels.Tests.csproj) run with the [test lock](tests/packages.lock.json) in each qualified build. Follow the [lock regeneration instructions][build] after dependency changes. **Verify deployment integration** checks DEV on PRs and all four packages on manual dispatch.
 
 - **Administrators** need separate DEV and Production Windows Server 2022 x64 hosts, IIS management tools, the x64 .NET 10 Hosting Bundle installed after IIS, Git and stable x64 PowerShell 7.6.6 or later in 7.x. Use a dedicated in-process site and single-worker pool with anonymous access, trusted local HTTPS and a separate least-privilege runtime account.
 - **GitHub owners** should [protect master and release tags, enable immutable releases and restrict privileged runners][github]. Verify selected repository access to `clc-deployment-dev` and `clc-deployment-production`. Commissioning and deployment select these organization groups by channel. Each server has one shared Windows x64 runner with default labels. Keep PR and general CI work on hosted runners and verify active all-workflow actor restrictions.
@@ -94,9 +94,9 @@ On DEV, verify TLS, one worker, automatic startup and the receipt in `Deployment
 
 For preparation failures, correct the cause and retry the failed deployment job. After a failed cutover, keep IIS stopped and preserve state, the attempt and its verified backup. Follow [recovery][recovery] with the pinned toolkit and unresolved attempt ID to restore via `Restore-ClcIisDeployment` or authorize repair forward. Restore compatible external settings separately. First-install restore leaves IIS stopped. Never start flat binaries against the nested layout. Before new writes, use the documented layout rollback where applicable. Otherwise preserve new evidence and reconcile writes before restoring the old site, pins, settings, access and collectors together.
 
-[toolkit]: https://github.com/clcdpc/clc-deployment/tree/92f4c59ec5a749cfe24cc56b8f05e00ed22530b0
-[build]: https://github.com/clcdpc/clc-deployment/blob/92f4c59ec5a749cfe24cc56b8f05e00ed22530b0/docs/shared-release-orchestration.md#create-and-maintain-the-locks
-[github]: https://github.com/clcdpc/clc-deployment/blob/92f4c59ec5a749cfe24cc56b8f05e00ed22530b0/docs/github-setup.md
-[setup]: https://github.com/clcdpc/clc-deployment/blob/92f4c59ec5a749cfe24cc56b8f05e00ed22530b0/docs/setup-guide.md
-[move]: https://github.com/clcdpc/clc-deployment/blob/92f4c59ec5a749cfe24cc56b8f05e00ed22530b0/docs/programdata-migration.md
-[recovery]: https://github.com/clcdpc/clc-deployment/blob/92f4c59ec5a749cfe24cc56b8f05e00ed22530b0/docs/deployment.md#retry-and-recovery
+[toolkit]: https://github.com/clcdpc/clc-deployment/tree/ca6497abc793202513bf2df95e7b8b0b331ebaa1
+[build]: https://github.com/clcdpc/clc-deployment/blob/ca6497abc793202513bf2df95e7b8b0b331ebaa1/docs/shared-release-orchestration.md#create-and-maintain-the-locks
+[github]: https://github.com/clcdpc/clc-deployment/blob/ca6497abc793202513bf2df95e7b8b0b331ebaa1/docs/github-setup.md
+[setup]: https://github.com/clcdpc/clc-deployment/blob/ca6497abc793202513bf2df95e7b8b0b331ebaa1/docs/setup-guide.md
+[move]: https://github.com/clcdpc/clc-deployment/blob/ca6497abc793202513bf2df95e7b8b0b331ebaa1/docs/programdata-migration.md
+[recovery]: https://github.com/clcdpc/clc-deployment/blob/ca6497abc793202513bf2df95e7b8b0b331ebaa1/docs/deployment.md#retry-and-recovery
